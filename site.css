@@ -1,0 +1,37 @@
+@font-face { font-family: 'Cinzel'; src: url('fonts/Cinzel_700Bold.ttf'); font-weight: 700; font-display: swap; }
+@font-face { font-family: 'Garamond'; src: url('fonts/EBGaramond_400Regular.ttf'); font-display: swap; }
+@font-face { font-family: 'Garamond'; src: url('fonts/EBGaramond_400Regular_Italic.ttf'); font-style: italic; font-display: swap; }
+
+:root { --bg: #17120c; --panel: #241c12; --gold: #c9a24a; --cream: #f0e6d0; --muted: #aa9c82; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--cream); font: 1.2rem/1.55 'Garamond', Georgia, serif; }
+a { color: var(--gold); }
+h1, h2, h3 { font-family: 'Cinzel', Georgia, serif; font-weight: 700; color: var(--gold); margin: 0 0 .4em; }
+.small { font-size: .9rem; color: var(--muted); }
+
+.hero { text-align: center; padding: 4rem 1.25rem 3rem; background: radial-gradient(ellipse at center, #30261a 0%, var(--bg) 70%); }
+.hero h1 { font-size: clamp(2.2rem, 11vw, 5.5rem); letter-spacing: .06em; margin: 0; }
+.kicker { font-family: 'Cinzel', serif; color: var(--muted); letter-spacing: .15em; text-transform: uppercase; font-size: .85rem; margin: 0 0 .5rem; }
+.tagline { font-style: italic; font-size: 1.6rem; margin: 0 0 1.25rem; }
+.lede { max-width: 34rem; margin: 0 auto 1.75rem; }
+.play { display: inline-block; background: var(--gold); color: #1b140b; text-decoration: none; font-family: 'Cinzel', serif; font-weight: 700; padding: .85rem 1.6rem; border-radius: 8px; }
+.play:hover { background: #ddb862; }
+
+main { max-width: 60rem; margin: 0 auto; padding: 0 1.25rem 3rem; }
+section { margin: 3rem 0; }
+.otd h2 { text-align: center; font-size: 1.3rem; }
+.card { display: grid; grid-template-columns: minmax(0, 18rem) 1fr; gap: 1.75rem; background: var(--panel); border: 2px solid var(--gold); border-radius: 12px; padding: 1.5rem; align-items: start; }
+.card img { width: 100%; height: auto; display: block; border: 1px solid #5a4a2c; }
+figure { margin: 0; }
+figcaption { font-size: .8rem; font-style: italic; color: var(--muted); margin-top: .4rem; }
+.card h3 { font-size: 1.6rem; margin: 0; }
+.year { color: var(--muted); margin: 0 0 .75rem; }
+.more { font-style: italic; color: var(--muted); }
+
+.features { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1.5rem; }
+.features div { border-top: 1px solid #4a3c24; padding-top: 1rem; }
+.features h3 { font-size: 1.1rem; }
+.money { text-align: center; max-width: 40rem; margin-left: auto; margin-right: auto; }
+
+footer { text-align: center; border-top: 1px solid #3a2e1c; padding: 2rem 1.25rem; }
+@media (max-width: 40rem) { .card { grid-template-columns: 1fr; } }

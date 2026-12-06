@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lorewise: History in Cards</title>
+<meta name="description" content="A history app for Android built from illustrated cards: people, events, myths and word origins, one card at a time. Free, with no adverts.">
+<meta property="og:title" content="Lorewise: History in Cards">
+<meta property="og:description" content="Over 1,700 illustrated history cards. A free pack every day. No adverts.">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<header class="hero">
+  <p class="kicker">Bernicia Studios presents</p>
+  <h1>Lorewise</h1>
+  <p class="tagline">History in Cards</p>
+  <p class="lede">People, events, myths and the origins of everyday words, told one illustrated card at a time. Over 1,700 cards and counting.</p>
+  <a class="play" href="https://play.google.com/store/apps/details?id=com.berniciastudios.lorewise.app&amp;referrer=utm_source%3Dwebsite%26utm_medium%3Dhero">Get it on Google Play</a>
+  <p class="small">Free on Android. No adverts. iPhone not yet.</p>
+</header>
+
+<main>
+  <section class="otd" aria-labelledby="otd-h">
+    <h2 id="otd-h"><span id="otd-kind">On this day</span>, <span id="otd-date"></span></h2>
+    <article class="card">
+      <figure><img id="otd-img" alt=""><figcaption id="otd-credit"></figcaption></figure>
+      <div>
+        <h3 id="otd-title"></h3>
+        <p id="otd-year" class="year"></p>
+        <p id="otd-lead"></p>
+        <p class="more">The full card, and a different one every day, is in the app.</p>
+      </div>
+    </article>
+  </section>
+
+  <section class="features">
+    <div><h3>Read</h3><p>Each card explains one subject in about 100 words, small enough for one screen. Myths are labelled as myths, and disputed stories say so.</p></div>
+    <div><h3>Collect</h3><p>Open a free pack of cards every day and fill your Binder, from Common to Legendary.</p></div>
+    <div><h3>Remember</h3><p>Questions come back over the following days, so what you read stays read.</p></div>
+    <div><h3>Investigate</h3><p>Short courses and investigations where you weigh what the old records really say.</p></div>
+    <div><h3>Play</h3><p>Chronicles is a card game where older cards cost less and cards score for being played in the order history happened.</p></div>
+    <div><h3>Real pictures</h3><p>Every picture is real historical art or photography, credited on the card. Never AI-generated.</p></div>
+  </section>
+
+  <section class="money">
+    <h2>The money bit</h2>
+    <p>Lorewise is free. Becoming a Friend of the Archive is optional: one payment, no subscription, and the whole library plus a few extras as a thank you. Packs never cost money and nothing random is for sale. No adverts from anyone else.</p>
+  </section>
+</main>
+
+<footer>
+  <p><a href="press.html">Press</a> · <a href="https://legal.berniciastudios.com/">Terms and privacy</a> · <a href="mailto:hello@berniciastudios.com">hello@berniciastudios.com</a></p>
+  <p class="small">Bernicia Studio Ltd, Stanley, County Durham. Google Play is a trademark of Google LLC.</p>
+</footer>
+
+<script src="otd.js"></script>
+<script>
+(function () {
+  var d = new Date(), key = (d.getMonth() + 1) + '-' + d.getDate(), c = window.OTD && window.OTD[key];
+  var months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  document.getElementById('otd-date').textContent = d.getDate() + ' ' + months[d.getMonth()];
+  if (!c) { document.querySelector('.otd').hidden = true; return; }
+  document.getElementById('otd-kind').textContent = c.k;
+  document.getElementById('otd-title').textContent = c.t;
+  document.getElementById('otd-year').textContent = c.y > 0 ? String(c.y) : '';
+  document.getElementById('otd-lead').textContent = c.s;
+  var img = document.getElementById('otd-img'); img.src = c.i; img.alt = c.t;
+  document.getElementById('otd-credit').textContent = c.a;
+})();
+</script>
+</body>
+</html>
