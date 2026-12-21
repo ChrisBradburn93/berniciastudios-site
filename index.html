@@ -31,6 +31,7 @@
         <p class="more">The full card, and a different one every day, is in the app.</p>
       </div>
     </article>
+    <p class="all"><a id="otd-day-link" href="/on-this-day/">More from today</a> · <a href="/on-this-day/">Every day of the year</a></p>
   </section>
 
   <section class="features">
@@ -49,7 +50,7 @@
 </main>
 
 <footer>
-  <p><a href="press.html">Press</a> · <a href="https://legal.berniciastudios.com/">Terms and privacy</a> · <a href="mailto:hello@berniciastudios.com">hello@berniciastudios.com</a></p>
+  <p><a href="press.html">Press</a> · <a href="/on-this-day/">On this day</a> · <a href="https://legal.berniciastudios.com/">Terms and privacy</a> · <a href="mailto:hello@berniciastudios.com">hello@berniciastudios.com</a></p>
   <p class="small">Bernicia Studio Ltd, Stanley, County Durham. Google Play is a trademark of Google LLC.</p>
 </footer>
 
@@ -59,6 +60,7 @@
   var d = new Date(), key = (d.getMonth() + 1) + '-' + d.getDate(), c = window.OTD && window.OTD[key];
   var months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
   document.getElementById('otd-date').textContent = d.getDate() + ' ' + months[d.getMonth()];
+  document.getElementById('otd-day-link').href = '/on-this-day/' + months[d.getMonth()].toLowerCase() + '-' + d.getDate() + '/';
   if (!c) { document.querySelector('.otd').hidden = true; return; }
   document.getElementById('otd-kind').textContent = c.k;
   document.getElementById('otd-title').textContent = c.t;

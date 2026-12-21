@@ -35,3 +35,21 @@ figcaption { font-size: .8rem; font-style: italic; color: var(--muted); margin-t
 
 footer { text-align: center; border-top: 1px solid #3a2e1c; padding: 2rem 1.25rem; }
 @media (max-width: 40rem) { .card { grid-template-columns: 1fr; } }
+
+/* On this day pages (build_days.py) */
+.day { max-width: 52rem; padding-top: 2rem; }
+.day h1 { font-size: clamp(1.6rem, 6vw, 2.6rem); margin-top: .5rem; }
+.crumbs { font-size: .95rem; color: var(--muted); }
+.intro { color: var(--muted); font-style: italic; margin-bottom: 2rem; }
+.day .card { margin: 0 0 1.5rem; }
+.day .card h2 { font-size: 1.4rem; margin: 0; }
+.card.no-pic { grid-template-columns: 1fr; }
+.cta { text-align: center; margin: 2.5rem 0; }
+.pager { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; border-top: 1px solid #3a2e1c; padding-top: 1rem; }
+.months { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1.5rem; }
+.months section { margin: 0; }
+.months h2 { font-size: 1.15rem; }
+.days { display: flex; flex-wrap: wrap; gap: .35rem; margin: 0; }
+.days a { display: inline-block; min-width: 2.2rem; text-align: center; padding: .2rem 0; border: 1px solid #4a3c24; border-radius: 6px; text-decoration: none; }
+.days a:hover { background: var(--panel); }
+.otd .all { text-align: center; margin-top: 1rem; }
