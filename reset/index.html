@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Choose a new password · Lorewise</title>
+<link rel="stylesheet" href="../site.css">
+<style>
+  .reset { max-width: 30rem; padding-top: 3rem; }
+  .reset label { display: block; margin: 1rem 0 .3rem; }
+  .reset input { width: 100%; font: inherit; padding: .6rem .7rem; border-radius: 8px; border: 1px solid #5a4a2c; background: var(--panel); color: var(--cream); }
+  .reset button.play { border: 0; cursor: pointer; font-size: 1rem; margin-top: 1.5rem; }
+  .reset button.play[disabled] { opacity: .55; cursor: default; }
+  .rules { list-style: none; padding: 0; margin: .8rem 0 0; font-size: .95rem; }
+  .rules li { color: var(--muted); }
+  .rules li.ok { color: #9cbf7a; }
+  .rules li::before { content: '\2717  '; }
+  .rules li.ok::before { content: '\2713  '; }
+  .note { color: var(--muted); font-style: italic; }
+  .error { color: #e08a6a; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<!--
+  Where the password reset email's button lands (since 2026-12-22). The email used to point straight at the app's
+  own link, which a computer cannot open, so a reader who read their mail on a laptop got a blank page.
+
+  The email carries the one-time token after the #, so it never reaches GitHub's servers or logs:
+    #t=<token hash>&r=<the address the app asked Supabase to return to>
+  On an Android phone the page offers the same link as before (Supabase checks the token, then opens Lorewise on its
+  new-password screen). Anywhere else, the reader chooses the new password here: the page checks the token with
+  Supabase, saves the password, and signs this browser straight out again. Nothing is stored on this site.
+  The rules below must match app/src/lib/passwordPolicy.tsx.
+-->
+<main class="reset">
+  <p class="kicker">Lorewise</p>
+  <h1>Choose a new password</h1>
+
+  <div id="phone" hidden>
+    <p>Tap the button and Lorewise will open and ask you for a new password.</p>
+    <p><a class="play" id="openApp" href="#">Open Lorewise</a></p>
+    <p class="small">Lorewise not on this phone? <a href="#" id="useHere">Choose your new password here instead.</a></p>
+  </div>
+
+  <form id="form" hidden novalidate>
+    <label for="pw">New password</label>
+    <input id="pw" type="password" autocomplete="new-password" required>
+    <ul class="rules" id="rules"></ul>
+    <label for="pw2">Type it again</label>
+    <input id="pw2" type="password" autocomplete="new-password" required>
+    <p class="error" id="formError" role="alert" hidden></p>
+    <button class="play" id="save" type="submit">Save new password</button>
+  </form>
+
+  <div id="done" hidden>
+    <p>Your new password is saved. Sign in with it in Lorewise on your phone.</p>
+  </div>
+
+  <div id="problem" hidden>
+    <p class="error" id="problemText" role="alert"></p>
+  </div>
+
+  <p class="note small">If you did not ask for this, close this page. Your password stays as it is.</p>
+</main>
+<script>
+(function () {
+  var SUPABASE = 'https://xeyjdxagvnwmfdiswuaj.supabase.co';
+  // The public (anon) key the app itself ships with. It can only do what any signed-out reader can.
+  var ANON = 'sb_publishable_bP1v7vxQ45PAvUSOz20xGQ_WlBlPhTn';
+  var APP_RETURN = 'com.lorewise.app://auth/callback';
+
+  var RULES = [
+    ['At least 10 characters', function (p) { return p.length >= 10; }],
+    ['One uppercase letter (A to Z)', function (p) { return /[A-Z]/.test(p); }],
+    ['One lowercase letter (a to z)', function (p) { return /[a-z]/.test(p); }],
+    ['One number (0 to 9)', function (p) { return /[0-9]/.test(p); }],
+    ['One special character (!@#$%^&* and so on)', function (p) { return /[^A-Za-z0-9]/.test(p); }]
+  ];
+
+  var $ = function (id) { return document.getElementById(id); };
+  var params = new URLSearchParams(location.hash.slice(1));
+  var token = params.get('t');
+  var back = params.get('r') || APP_RETURN;
+  // The token stays out of the address bar and the browser history from here on.
+  if (location.hash) history.replaceState(null, '', location.pathname);
+
+  function problem(text) {
+    ['phone', 'form', 'done'].forEach(function (id) { $(id).hidden = true; });
+    $('problemText').textContent = text;
+    $('problem').hidden = false;
+  }
+  var EXPIRED = 'That link has expired or was already used. In Lorewise, tap "Forgot password?" on the sign-in screen and we will send a fresh one.';
+
+  if (!token) {
+    problem('This page needs the link from your password email. Open that email and tap the button again.');
+    return;
+  }
+
+  // Only the app's own address is ever handed back to Supabase.
+  if (!/^com\.lorewise\.app:\/\//.test(back)) back = APP_RETURN;
+  $('openApp').href = SUPABASE + '/auth/v1/verify?token=' + encodeURIComponent(token) +
+    '&type=recovery&redirect_to=' + encodeURIComponent(back);
+
+  function showForm() { $('phone').hidden = true; $('form').hidden = false; $('pw').focus(); }
+  $('useHere').addEventListener('click', function (e) { e.preventDefault(); showForm(); });
+  if (/Android/i.test(navigator.userAgent)) $('phone').hidden = false; else showForm();
+
+  var list = $('rules');
+  RULES.forEach(function (r) { var li = document.createElement('li'); li.textContent = r[0]; list.appendChild(li); });
+  function check() {
+    var p = $('pw').value, all = true;
+    RULES.forEach(function (r, i) { var ok = r[1](p); list.children[i].className = ok ? 'ok' : ''; all = all && ok; });
+    return all;
+  }
+  $('pw').addEventListener('input', check);
+
+  function call(path, method, body, bearer) {
+    var headers = { 'Content-Type': 'application/json', 'apikey': ANON, 'Authorization': 'Bearer ' + (bearer || ANON) };
+    return fetch(SUPABASE + '/auth/v1/' + path, { method: method, headers: headers, body: body ? JSON.stringify(body) : undefined })
+      .then(function (res) { return res.json().catch(function () { return {}; }).then(function (j) { return { ok: res.ok, status: res.status, json: j }; }); });
+  }
+
+  $('form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var err = $('formError');
+    err.hidden = true;
+    if (!check()) { err.textContent = 'Please choose a stronger password.'; err.hidden = false; return; }
+    if ($('pw').value !== $('pw2').value) { err.textContent = 'The two passwords do not match.'; err.hidden = false; return; }
+    $('save').disabled = true;
+    call('verify', 'POST', { type: 'recovery', token_hash: token })
+      .then(function (v) {
+        if (!v.ok || !v.json.access_token) { problem(EXPIRED); return null; }
+        var session = v.json.access_token;
+        return call('user', 'PUT', { password: $('pw').value }, session).then(function (u) {
+          // Sign this browser out whatever happened: the page keeps no session.
+          call('logout?scope=local', 'POST', null, session).catch(function () {});
+          if (u.ok) { $('form').hidden = true; $('done').hidden = false; return; }
+          var msg = (u.json && (u.json.msg || u.json.message)) || '';
+          if (/same|different from the old/i.test(msg)) {
+            problem('That is the password you already have, so nothing changed. Sign in with it in Lorewise on your phone.');
+          } else {
+            problem('That did not work, and your password has not changed. In Lorewise, tap "Forgot password?" for a fresh link and try again.');
+          }
+        });
+      })
+      .catch(function () {
+        $('save').disabled = false;
+        err.textContent = 'Could not reach Lorewise. Check your connection and try again.';
+        err.hidden = false;
+      });
+  });
+})();
+</script>
+</body>
+</html>
