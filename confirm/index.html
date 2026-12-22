@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Confirm your email · Lorewise</title>
+<link rel="stylesheet" href="../site.css">
+<style>
+  .reset { max-width: 30rem; padding-top: 3rem; }
+  .reset button.play { border: 0; cursor: pointer; font-size: 1rem; }
+  .reset button.play[disabled] { opacity: .55; cursor: default; }
+  .note { color: var(--muted); font-style: italic; }
+  .error { color: #e08a6a; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<!--
+  Where the sign-up email's "Confirm my email" button lands (since 2026-12-22), the twin of reset/index.html. The
+  email used to point straight at the app's own link, which a computer cannot open: Supabase confirmed the address and
+  then left the reader on a blank page.
+
+  The email carries the one-time token after the #, so it never reaches GitHub's servers or logs:
+    #t=<token hash>&r=<the address the app asked Supabase to return to>
+  On an Android phone the page offers the same link as before (Supabase confirms the address and opens Lorewise
+  signed in). Anywhere else, one tap confirms the address here and the browser is signed straight out again; the
+  reader then signs in on their phone. The tap is on purpose: mail scanners that open links must not use the token up.
+-->
+<main class="reset">
+  <p class="kicker">Lorewise</p>
+  <h1>Confirm your email</h1>
+
+  <div id="phone" hidden>
+    <p>Tap the button and Lorewise will open, signed in and ready.</p>
+    <p><a class="play" id="openApp" href="#">Open Lorewise</a></p>
+    <p class="small">Lorewise not on this phone? <a href="#" id="useHere">Confirm your email here instead.</a></p>
+  </div>
+
+  <div id="here" hidden>
+    <p>One tap and your email is confirmed. Then sign in to Lorewise on your phone with your email and password.</p>
+    <p><button class="play" id="confirm" type="button">Confirm my email</button></p>
+    <p class="error" id="hereError" role="alert" hidden></p>
+  </div>
+
+  <div id="done" hidden>
+    <p>Your email is confirmed. Open Lorewise on your phone and sign in with your email and password.</p>
+  </div>
+
+  <div id="problem" hidden>
+    <p class="error" id="problemText" role="alert"></p>
+  </div>
+
+  <p class="note small">If you did not sign up for Lorewise, close this page. The account will not be activated.</p>
+</main>
+<script>
+(function () {
+  var SUPABASE = 'https://xeyjdxagvnwmfdiswuaj.supabase.co';
+  // The public (anon) key the app itself ships with. It can only do what any signed-out reader can.
+  var ANON = 'sb_publishable_bP1v7vxQ45PAvUSOz20xGQ_WlBlPhTn';
+  var APP_RETURN = 'com.lorewise.app://auth/callback';
+
+  var $ = function (id) { return document.getElementById(id); };
+  var params = new URLSearchParams(location.hash.slice(1));
+  var token = params.get('t');
+  var back = params.get('r') || APP_RETURN;
+  // The token stays out of the address bar and the browser history from here on.
+  if (location.hash) history.replaceState(null, '', location.pathname);
+
+  function problem(text) {
+    ['phone', 'here', 'done'].forEach(function (id) { $(id).hidden = true; });
+    $('problemText').textContent = text;
+    $('problem').hidden = false;
+  }
+
+  if (!token) {
+    problem('This page needs the link from your sign-up email. Open that email and tap the button again.');
+    return;
+  }
+
+  // Only the app's own address is ever handed back to Supabase.
+  if (!/^com\.lorewise\.app:\/\//.test(back)) back = APP_RETURN;
+  $('openApp').href = SUPABASE + '/auth/v1/verify?token=' + encodeURIComponent(token) +
+    '&type=signup&redirect_to=' + encodeURIComponent(back);
+
+  function showHere() { $('phone').hidden = true; $('here').hidden = false; }
+  $('useHere').addEventListener('click', function (e) { e.preventDefault(); showHere(); });
+  if (/Android/i.test(navigator.userAgent)) $('phone').hidden = false; else showHere();
+
+  function call(path, method, body, bearer) {
+    var headers = { 'Content-Type': 'application/json', 'apikey': ANON, 'Authorization': 'Bearer ' + (bearer || ANON) };
+    return fetch(SUPABASE + '/auth/v1/' + path, { method: method, headers: headers, body: body ? JSON.stringify(body) : undefined })
+      .then(function (res) { return res.json().catch(function () { return {}; }).then(function (j) { return { ok: res.ok, json: j }; }); });
+  }
+
+  $('confirm').addEventListener('click', function () {
+    $('confirm').disabled = true;
+    $('hereError').hidden = true;
+    // 'email' is Supabase's current name for this check; 'signup' is the older one. A refused try uses nothing up.
+    call('verify', 'POST', { type: 'email', token_hash: token })
+      .then(function (v) { return v.ok ? v : call('verify', 'POST', { type: 'signup', token_hash: token }); })
+      .then(function (v) {
+        if (!v.ok || !v.json.access_token) {
+          problem('That link has expired or was already used. If you have confirmed already, just sign in to Lorewise on your phone. If not, sign up again in the app for a fresh link.');
+          return;
+        }
+        // Sign this browser out at once: the page keeps no session.
+        call('logout?scope=local', 'POST', null, v.json.access_token).catch(function () {});
+        $('here').hidden = true;
+        $('done').hidden = false;
+      })
+      .catch(function () {
+        $('confirm').disabled = false;
+        $('hereError').textContent = 'Could not reach Lorewise. Check your connection and try again.';
+        $('hereError').hidden = false;
+      });
+  });
+})();
+</script>
+</body>
+</html>
