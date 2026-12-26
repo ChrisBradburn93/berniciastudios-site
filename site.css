@@ -1,6 +1,6 @@
-@font-face { font-family: 'Cinzel'; src: url('fonts/Cinzel_700Bold.ttf'); font-weight: 700; font-display: swap; }
-@font-face { font-family: 'Garamond'; src: url('fonts/EBGaramond_400Regular.ttf'); font-display: swap; }
-@font-face { font-family: 'Garamond'; src: url('fonts/EBGaramond_400Regular_Italic.ttf'); font-style: italic; font-display: swap; }
+@font-face { font-family: 'Cinzel'; src: url('fonts/Cinzel_700Bold.woff2') format('woff2'), url('fonts/Cinzel_700Bold.ttf') format('truetype'); font-weight: 700; font-display: swap; }
+@font-face { font-family: 'Garamond'; src: url('fonts/EBGaramond_400Regular.woff2') format('woff2'), url('fonts/EBGaramond_400Regular.ttf') format('truetype'); font-display: swap; }
+@font-face { font-family: 'Garamond'; src: url('fonts/EBGaramond_400Regular_Italic.woff2') format('woff2'), url('fonts/EBGaramond_400Regular_Italic.ttf') format('truetype'); font-style: italic; font-display: swap; }
 
 :root { --bg: #17120c; --panel: #241c12; --gold: #c9a24a; --cream: #f0e6d0; --muted: #aa9c82; }
 * { box-sizing: border-box; }
